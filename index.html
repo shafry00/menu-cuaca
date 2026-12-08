@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kedai Kopi Senja — Menu Sesuai Cuaca</title>
+  <meta name="description" content="3 rekomendasi menu Kedai Kopi Senja berdasarkan cuaca hari ini.">
+  <link rel="stylesheet" href="src/style.css">
+</head>
+<body data-weather="cerah">
+  <header class="hero">
+    <p class="eyebrow">Kedai Kopi Senja</p>
+    <h1>Hari ini enaknya <span id="headline-mood">minum apa?</span></h1>
+    <p class="sub">Kami pilihkan 3 menu yang pas dengan cuaca di tempatmu.</p>
+
+    <div class="weather-card" aria-live="polite">
+      <div class="weather-icon" id="w-icon" aria-hidden="true">🌤️</div>
+      <div class="weather-info">
+        <div class="weather-label" id="w-label">Mengecek cuaca…</div>
+        <div class="weather-meta" id="w-meta"></div>
+      </div>
+      <button id="btn-locate" class="btn" type="button">📍 Pakai lokasiku</button>
+    </div>
+
+    <div class="picker" role="group" aria-label="Pilih cuaca manual">
+      <span class="picker-title">Atau pilih cuaca sendiri:</span>
+      <div id="picker-buttons" class="picker-buttons"></div>
+    </div>
+  </header>
+
+  <main>
+    <section aria-labelledby="rec-title">
+      <h2 id="rec-title">3 Rekomendasi Senja</h2>
+      <p id="rec-reason" class="reason"></p>
+      <div id="recommendations" class="grid"></div>
+    </section>
+
+    <section aria-labelledby="all-title">
+      <h2 id="all-title">Semua Menu</h2>
+      <div id="filters" class="filters" role="group" aria-label="Filter kategori"></div>
+      <div id="all-menu" class="grid small"></div>
+    </section>
+  </main>
+
+  <footer>
+    <p>Menu &amp; harga hanyalah data contoh (dummy). Cuaca dari <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>.</p>
+  </footer>
+
+  <script src="src/menu.js"></script>
+  <script src="src/app.js"></script>
+</body>
+</html>
