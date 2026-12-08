@@ -63,3 +63,23 @@ h2 { margin: 28px 0 8px; }
 .filters .chip[aria-pressed="true"] { background: var(--ink); color: #fff; }
 footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 0 20px 32px; }
 footer a { color: inherit; }
+
+/* Dino maskot */
+.hero { position: relative; }
+.dino-wrap { position: absolute; top: 8px; right: 28px; width: 150px; text-align: center; pointer-events: none; z-index: 2; }
+.dino { width: 100%; height: auto; animation: bob 2.4s ease-in-out infinite; transform-origin: 50% 100%; }
+.dino-bubble {
+  background: #fff; color: var(--ink); font-size: .8rem; font-weight: 600; line-height: 1.3;
+  padding: 8px 12px; border-radius: 14px; margin: 0 0 8px; position: relative;
+  box-shadow: 0 3px 10px rgba(120,30,70,.18);
+}
+.dino-bubble::after {
+  content: ""; position: absolute; left: 62%; bottom: -7px; width: 14px; height: 14px;
+  background: #fff; transform: rotate(45deg);
+}
+@keyframes bob { 0%,100% { transform: translateY(0) rotate(-1deg); } 50% { transform: translateY(-7px) rotate(1deg); } }
+@media (prefers-reduced-motion: reduce) { .dino { animation: none; } }
+@media (min-width: 761px) { .weather-card { margin-top: 44px; } }
+@media (max-width: 760px) {
+  .dino-wrap { position: static; width: 150px; margin: 0 0 12px auto; }
+}

@@ -17,6 +17,8 @@
                reason: "Udara dingin — minuman dan makanan hangat jadi pilihan utama." }
   };
 
+  const DINO_SAY = {"cerah": "Rawr! Cerah nih, es kopi enak banget!", "panas": "Panas banget! Aku mau yang dingin-dingin.", "berawan": "Teduh ya. Santai dulu sambil ngopi.", "hujan": "Hujan… aku mau yang hangat-hangat.", "badai": "Ada petir! Aku sembunyi dulu di sini.", "dingin": "Brrr dingin! Peluk aku pakai cokelat panas."};
+
   const rupiah = (n) => "Rp " + n.toLocaleString("id-ID");
   const $ = (id) => document.getElementById(id);
 
@@ -71,6 +73,7 @@
     $("w-meta").textContent = meta || "Dipilih manual";
     $("headline-mood").textContent = c.mood + "?";
     $("rec-reason").textContent = c.reason;
+    $("dino-say").textContent = DINO_SAY[cond];
     $("recommendations").innerHTML = recommend(cond).map((m, i) => cardHTML(m, i + 1)).join("");
     document.querySelectorAll("#picker-buttons .chip").forEach((b) =>
       b.setAttribute("aria-pressed", String(b.dataset.cond === cond)));
