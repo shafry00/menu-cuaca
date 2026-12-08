@@ -1,0 +1,12 @@
+# Jangan ikut dipublikasikan sebagai file statis
+worker/
+migrations/
+scripts/
+node_modules/
+wrangler.jsonc
+package.json
+package-lock.json
+.assetsignore
+.gitignore
+*.zip
+README.md

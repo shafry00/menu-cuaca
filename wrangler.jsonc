@@ -1,0 +1,19 @@
+{
+  // Ganti "name" dengan nama Worker yang kamu pakai bila berbeda.
+  "name": "kopi-senja",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": ".",
+    "binding": "ASSETS",
+    "run_worker_first": true   // Worker memeriksa login sebelum file statis (/admin) dikirim
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "kopi-senja-db",
+      "database_id": "ISI-SETELAH-DATABASE-DIBUAT",
+      "migrations_dir": "migrations"
+    }
+  ]
+}
