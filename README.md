@@ -25,3 +25,9 @@ Lalu buka http://localhost:8000.
 - `src/menu.js` — data menu dummy
 - `src/app.js` — logika cuaca & rekomendasi
 - `src/style.css` — tampilan
+
+## Video promo
+Video promo 19 detik dibuat dengan [givemotion](https://github.com/givemotion/givemotion).
+- Sumber: `video/promo.html` (blok kursor di `video/blocks/`)
+- Hasil render: `video/out/promo.mp4` (1920×1080, 30 fps)
+- Render ulang: `npx givemotion render video/promo.html -o video/out/promo.mp4 --motion-blur auto`

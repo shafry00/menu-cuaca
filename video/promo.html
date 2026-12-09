@@ -1,0 +1,228 @@
+<!doctype html>
+<html data-width="1920" data-height="1080" data-fps="30" lang="id">
+<head>
+<meta charset="utf-8">
+<!-- DIRECTION
+  Look: hangat, playful, dominan pink (sama dengan tema app). Satu aksen magenta #d6336c per frame; ink plum #4a1d33.
+  Type: Nunito 800 untuk judul (200/150/64 px), Nunito 600 untuk UI (26-40 px). Maks 5 kata per layar di adegan 1 & 3.
+  Motion: slam expo.out 0.5-0.7 s masuk, power2.in 0.3 s keluar; ambient drift sine.inOut; kamera mendorong hanya ke yang harus dibaca.
+  Hand-overs: kata cuaca -> kalimat -> jendela app (push) -> end card (push).
+  Signature: warna latar app berubah mengikuti cuaca yang diklik kursor.
+  SHOT LIST
+  0.0-4.0   Hook: "Hujan." "Panas." "Dingin." lalu "Minum apa hari ini?"
+  4.0-16.4  Demo app: window 3D masuk, klik Panas (~8.7 s), klik Dingin (~12 s), push pelan
+  16.4-19.0 End card: Kedai Kopi Senja + CTA
+-->
+<style>
+  :root { --ink:#4a1d33; --muted:#8a4a66; --accent:#d6336c; --card:#fff5f9; --soft:#fadbe8; }
+  body { margin:0; background:#ffe0ec; color:var(--ink); font-family:Nunito, sans-serif; font-weight:600; }
+  .scene { overflow:hidden; background:linear-gradient(180deg,#ffe3ee 0%,#ff8fb8 100%); }
+  .glow { position:absolute; width:1100px; height:1100px; border-radius:50%; filter:blur(170px); opacity:.55; }
+
+  /* ---------- scene 1: hook ---------- */
+  #s1 .glow.a { background:#ff5c9a; left:-300px; top:-380px; }
+  #s1 .glow.b { background:#fff; right:-300px; bottom:-500px; opacity:.6; }
+  .w { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+  .w .em { font-size:230px; line-height:1; }
+  .w .tx { font-weight:800; font-size:230px; letter-spacing:-.04em; line-height:1; margin-top:6px; }
+  #ask { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; font-weight:800; font-size:180px; letter-spacing:-.035em; line-height:1.05; text-align:center; }
+  #ask .k { color:var(--accent); position:relative; display:inline-block; }
+  #ask .k i { position:absolute; left:-2%; right:-2%; bottom:-6px; height:16px; border-radius:10px; background:var(--accent); transform-origin:left; opacity:.28; }
+  #ask small { display:block; font-size:54px; font-weight:700; letter-spacing:0; color:var(--muted); margin-top:34px; }
+
+  /* ---------- scene 2: app demo ---------- */
+  #s2 .glow.a { background:#ff4f93; left:-250px; top:-300px; animation:float 9s ease-in-out infinite alternate; }
+  #s2 .glow.b { background:#fff; right:-300px; bottom:-400px; opacity:.7; animation:float 11s ease-in-out infinite alternate-reverse; }
+  #world { position:absolute; inset:0; }
+  #app { position:absolute; left:180px; top:70px; width:1560px; height:940px; border-radius:36px; background:#fff0f6; overflow:hidden;
+         box-shadow:0 70px 130px rgba(120,30,70,.38), 0 0 0 1px rgba(214,51,108,.15); }
+  .hbg { position:absolute; left:0; right:0; top:0; height:560px; }
+  .hbg.hujan   { background:linear-gradient(180deg,#f3d9e6,#c985a8); }
+  .hbg.panas   { background:linear-gradient(180deg,#ffd1e1,#ff6fa3); opacity:0; }
+  .hbg.dingin  { background:linear-gradient(180deg,#fbe6f0,#f0a9c9); opacity:0; }
+  .inner { position:absolute; inset:0; padding:46px 60px; }
+  .eyebrow { text-transform:uppercase; letter-spacing:.2em; font-size:24px; font-weight:800; }
+  h1.mood { font-size:78px; line-height:1.1; margin:8px 0 22px; font-weight:800; letter-spacing:-.02em; }
+  h1.mood b { color:#b3194f; font-weight:800; display:inline-block; }
+  .wcard { display:flex; align-items:center; gap:26px; background:rgba(255,255,255,.72); padding:20px 30px; border-radius:24px; height:112px; box-sizing:border-box; }
+  .wicon { font-size:68px; width:90px; text-align:center; display:inline-block; }
+  .winfo { flex:1; }
+  .wlabel { font-weight:800; font-size:40px; line-height:1.1; }
+  .wmeta { color:var(--muted); font-size:26px; }
+  .btn { padding:14px 28px; border-radius:999px; background:var(--accent); color:#fff; font-weight:800; font-size:28px; }
+  .picker { display:flex; gap:12px; margin-top:22px; }
+  .chip { font-size:30px; font-weight:800; padding:13px 26px; border-radius:999px; background:rgba(255,255,255,.78); color:var(--ink); position:relative; }
+  .chip.on { background:var(--ink); color:#fff; }
+  .sec { margin-top:36px; }
+  .sec h2 { margin:0; font-size:44px; font-weight:800; letter-spacing:-.01em; }
+  .reason { height:36px; position:relative; margin-top:6px; font-size:28px; color:var(--ink); }
+  .reason span { position:absolute; left:0; top:0; white-space:nowrap; }
+  .cgs { position:relative; height:340px; margin-top:18px; }
+  .cg { position:absolute; inset:0; display:grid; grid-template-columns:repeat(3,1fr); gap:24px; }
+  .cg.hide { opacity:0; }
+  .card { background:var(--card); border-radius:24px; padding:24px 28px; box-shadow:0 10px 26px rgba(120,30,70,.16); position:relative; }
+  .card .e { font-size:64px; line-height:1; }
+  .card h3 { margin:10px 0 6px; font-size:38px; font-weight:800; line-height:1.1; }
+  .card p { margin:0 0 14px; color:var(--muted); font-size:25px; line-height:1.3; font-weight:600; height:66px; }
+  .card .tag { font-size:22px; font-weight:800; background:var(--soft); padding:5px 16px; border-radius:999px; }
+  .card .price { font-weight:800; color:var(--accent); font-size:34px; margin-top:12px; }
+  .card .rk { position:absolute; top:20px; right:24px; width:50px; height:50px; border-radius:50%; background:var(--accent); color:#fff; display:grid; place-items:center; font-weight:800; font-size:28px; }
+
+  /* ---------- scene 3: end card ---------- */
+  #s3 .glow.a { background:#ff5c9a; right:-300px; top:-420px; }
+  #s3 .glow.b { background:#fff; left:-300px; bottom:-500px; opacity:.6; }
+  .endc { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; }
+  .badge { width:200px; height:200px; border-radius:50%; background:var(--accent); display:grid; place-items:center; font-size:110px; box-shadow:0 30px 70px rgba(214,51,108,.45); }
+  .endc h2 { font-size:176px; font-weight:800; letter-spacing:-.04em; line-height:1; margin:36px 0 0; }
+  .endc p { font-size:64px; font-weight:700; color:var(--muted); margin:24px 0 0; }
+  .endc p b { color:#b3194f; font-weight:800; }
+  .cta { margin-top:52px; font-size:44px; font-weight:800; color:#fff; background:var(--ink); padding:26px 60px; border-radius:999px; }
+</style>
+</head>
+<body>
+<div data-sequence data-gap="0">
+
+  <!-- ================= SCENE 1: HOOK ================= -->
+  <section class="scene" id="s1" data-duration="4.0">
+    <div class="glow a"></div><div class="glow b"></div>
+    <div class="w" id="w1"><div class="em">🌧️</div><div class="tx">Hujan.</div></div>
+    <div class="w" id="w2"><div class="em">🥵</div><div class="tx">Panas.</div></div>
+    <div class="w" id="w3"><div class="em">🥶</div><div class="tx">Dingin.</div></div>
+    <div id="ask"><div>Minum <span class="k">apa<i></i></span></div><div>hari ini?</div></div>
+  </section>
+
+  <!-- ================= SCENE 2: DEMO ================= -->
+  <section class="scene" id="s2" data-duration="12.4" data-transition="push-left 0.6">
+    <div class="glow a"></div><div class="glow b"></div>
+    <div id="world">
+      <div id="app" data-check="carry-ok">
+        <div class="hbg hujan"></div><div class="hbg panas"></div><div class="hbg dingin"></div>
+        <div class="inner">
+          <div class="eyebrow">Kedai Kopi Senja</div>
+          <h1 class="mood">Hari ini enaknya <b id="mood">yang hangat?</b></h1>
+          <div class="wcard">
+            <div class="wicon" id="wicon">🌧️</div>
+            <div class="winfo"><div class="wlabel" id="wlabel">Hujan</div><div class="wmeta" id="wmeta">23°C · Jakarta</div></div>
+            <div class="btn">📍 Pakai lokasiku</div>
+          </div>
+          <div class="picker">
+            <span class="chip" id="chip-cerah">☀️ Cerah</span>
+            <span class="chip" id="chip-panas">🥵 Panas</span>
+            <span class="chip" id="chip-berawan">☁️ Berawan</span>
+            <span class="chip on" id="chip-hujan">🌧️ Hujan</span>
+            <span class="chip" id="chip-badai">⛈️ Badai</span>
+            <span class="chip" id="chip-dingin">🥶 Dingin</span>
+          </div>
+          <div class="sec">
+            <h2>3 Rekomendasi Senja</h2>
+            <div class="reason"><span id="r-hujan">Lagi hujan — yang hangat dan mengenyangkan paling cocok.</span><span id="r-panas">Lagi terik banget. Yang dingin-dingin bikin adem.</span><span id="r-dingin">Udara dingin — minuman dan makanan hangat jadi pilihan utama.</span></div>
+            <div class="cgs" id="cgs">
+              <div class="cg" id="cg-hujan">
+                <article class="card"><span class="rk">1</span><div class="e">🍫</div><h3>Cokelat Panas</h3><p>Cokelat pekat dengan marshmallow.</p><span class="tag">Minuman</span><div class="price">Rp 27.000</div></article>
+                <article class="card"><span class="rk">2</span><div class="e">🥣</div><h3>Soto Ayam Hangat</h3><p>Soto ayam bening dengan koya dan jeruk nipis.</p><span class="tag">Makanan</span><div class="price">Rp 33.000</div></article>
+                <article class="card"><span class="rk">3</span><div class="e">🍌</div><h3>Pisang Goreng Keju</h3><p>Pisang goreng renyah dengan keju dan susu kental manis.</p><span class="tag">Camilan</span><div class="price">Rp 18.000</div></article>
+              </div>
+              <div class="cg hide" id="cg-panas">
+                <article class="card"><span class="rk">1</span><div class="e">🧋</div><h3>Es Kopi Gula Aren</h3><p>Kopi susu dingin dengan gula aren yang legit.</p><span class="tag">Minuman</span><div class="price">Rp 25.000</div></article>
+                <article class="card"><span class="rk">2</span><div class="e">🍊</div><h3>Cold Brew Jeruk</h3><p>Cold brew 12 jam dengan perasan jeruk segar.</p><span class="tag">Minuman</span><div class="price">Rp 29.000</div></article>
+                <article class="card"><span class="rk">3</span><div class="e">🥗</div><h3>Salad Ayam Segar</h3><p>Selada, ayam suwir, dan dressing lemon ringan.</p><span class="tag">Makanan</span><div class="price">Rp 31.000</div></article>
+              </div>
+              <div class="cg hide" id="cg-dingin">
+                <article class="card"><span class="rk">1</span><div class="e">🫖</div><h3>Wedang Uwuh</h3><p>Rempah hangat khas Jogja: jahe, kayu manis, cengkeh.</p><span class="tag">Minuman</span><div class="price">Rp 22.000</div></article>
+                <article class="card"><span class="rk">2</span><div class="e">🍵</div><h3>Teh Jahe Madu</h3><p>Teh hangat, jahe segar, dan madu hutan.</p><span class="tag">Minuman</span><div class="price">Rp 20.000</div></article>
+                <article class="card"><span class="rk">3</span><div class="e">🧁</div><h3>Brownies Hangat</h3><p>Brownies fudgy dihangatkan, plus scoop es krim.</p><span class="tag">Camilan</span><div class="price">Rp 26.000</div></article>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <gm-include src="blocks/cursor.html" points="1750,1000 #chip-panas! #chip-dingin! 1600,960" times="3.0 4.6 8.0 9.8" show="auto" ring="#d6336c"></gm-include>
+    </div>
+  </section>
+
+  <!-- ================= SCENE 3: END CARD ================= -->
+  <section class="scene" id="s3" data-duration="3.6" data-transition="push-left 0.6">
+    <div class="glow a"></div><div class="glow b"></div>
+    <div class="endc">
+      <div class="badge" id="badge">☕</div>
+      <h2 id="end-t">Kedai Kopi Senja</h2>
+      <p id="end-s">Menu yang <b>pas</b>, sesuai cuaca.</p>
+      <div class="cta" id="cta">Cek cuaca. Pilih menu.</div>
+    </div>
+  </section>
+</div>
+
+<script>
+/* ---------- scene 1 ---------- */
+const T1 = gm.timeline('#s1');
+T1.from('#s1 .glow.a', { scale: .7, opacity: 0, duration: 1.4, ease: 'sine.out' }, 0)
+  .to('#s1 .glow.a', { x: 260, y: 120, duration: 4.0, ease: 'sine.inOut' }, 0)
+  .to('#s1 .glow.b', { x: -200, y: -80, duration: 4.0, ease: 'sine.inOut' }, 0);
+[['#w1', 0.0], ['#w2', 0.5], ['#w3', 1.0]].forEach(([id, t], i) => {
+  T1.from(id + ' .em', { scale: 0.2, rotate: -18, opacity: 0, duration: 0.5, ease: 'back.out(2)' }, t)
+    .from(id + ' .tx', { y: 90, opacity: 0, filter: 'blur(14px)', duration: 0.45, ease: 'expo.out' }, t + 0.06)
+    .to(id, { opacity: 0, y: -40, scale: 0.94, duration: 0.22, ease: 'power2.in' }, t + 0.42);
+});
+T1.from('#ask > div:first-child', { y: 120, opacity: 0, filter: 'blur(14px)', duration: 0.7, ease: 'expo.out' }, 1.5)
+  .from('#ask > div:nth-child(2)', { y: 120, opacity: 0, filter: 'blur(14px)', duration: 0.7, ease: 'expo.out' }, 1.65)
+  .fromTo('#ask .k i', { scaleX: 0 }, { scaleX: 1, duration: 0.5, ease: 'power3.out' }, 2.2)
+  .fromTo('#ask .k', { scale: 1 }, { scale: 1.08, duration: 0.5, ease: 'sine.inOut' }, 2.2)
+  .to('#ask', { scale: 1.04, duration: 2.0, ease: 'sine.inOut' }, 1.5);
+
+/* ---------- scene 2 ---------- */
+const T2 = gm.timeline('#s2');
+T2.from('#s2 .glow.a', { opacity: 0, duration: 1.2 }, 0)
+  .from('#app', { rotateX: 26, rotateY: -14, y: 150, scale: 0.86, transformPerspective: 1800, duration: 1.3, ease: 'expo.out' }, 0.1)
+  .from('#app', { opacity: 0.2, duration: 0.5 }, 0.1)
+  .from('#app .inner > *', { opacity: 0, y: 26, stagger: 0.07, duration: 0.55, ease: 'power3.out' }, 0.45)
+  .from('#cg-hujan .card', { y: 50, opacity: 0, stagger: 0.1, duration: 0.6, ease: 'power3.out' }, 1.05);
+
+const S = {
+  hujan:  { icon:'🌧️', label:'Hujan',  meta:'23°C · Jakarta', mood:'yang hangat?',       chip:'#chip-hujan',  bg:'.hbg.hujan',  cg:'#cg-hujan',  r:'#r-hujan'  },
+  panas:  { icon:'🥵', label:'Panas',  meta:'34°C · Jakarta', mood:'yang dingin?',       chip:'#chip-panas',  bg:'.hbg.panas',  cg:'#cg-panas',  r:'#r-panas'  },
+  dingin: { icon:'🥶', label:'Dingin', meta:'18°C · Jakarta', mood:'yang menghangatkan?', chip:'#chip-dingin', bg:'.hbg.dingin', cg:'#cg-dingin', r:'#r-dingin' }
+};
+gm.set('#r-panas, #r-dingin', { opacity: 0 });
+function swap(a, b, t) {   // a -> b at time t
+  const A = S[a], B = S[b];
+  T2.to(A.chip, { backgroundColor: 'rgba(255,255,255,.78)', color: '#4a1d33', duration: 0.25 }, t)
+    .to(B.chip, { backgroundColor: '#4a1d33', color: '#ffffff', duration: 0.25 }, t)
+    .fromTo(B.chip, { scale: 0.92 }, { scale: 1, duration: 0.5, ease: 'back.out(3)' }, t)
+    .to('#app ' + A.bg, { opacity: 0, duration: 0.7, ease: 'sine.inOut' }, t)
+    .to('#app ' + B.bg, { opacity: 1, duration: 0.7, ease: 'sine.inOut' }, t)
+    // text: old out, new in
+    .to('#wicon, #wlabel, #wmeta, #mood', { opacity: 0, y: -14, duration: 0.15, ease: 'power2.in' }, t)
+    .set('#wicon', { text: B.icon }, t + 0.16).set('#wlabel', { text: B.label }, t + 0.16)
+    .set('#wmeta', { text: B.meta }, t + 0.16).set('#mood', { text: B.mood }, t + 0.16)
+    .set('#wicon', { scale: 0.3, rotate: -20, y: 0 }, t + 0.16)
+    .set('#wlabel, #wmeta', { y: 18 }, t + 0.16)
+    .set('#mood', { y: 24, filter: 'blur(8px)' }, t + 0.16)
+    .to('#wicon', { scale: 1, rotate: 0, opacity: 1, duration: 0.55, ease: 'back.out(2.2)' }, t + 0.17)
+    .to('#wlabel, #wmeta', { y: 0, opacity: 1, duration: 0.4, ease: 'power3.out', stagger: 0.05 }, t + 0.17)
+    .to('#mood', { y: 0, opacity: 1, filter: 'blur(0px)', duration: 0.5, ease: 'expo.out' }, t + 0.17)
+    .to(A.r, { opacity: 0, duration: 0.2 }, t).to(B.r, { opacity: 1, duration: 0.4 }, t + 0.3)
+    // cards: old group lifts away, new group rises in
+    .to(A.cg + ' .card', { y: -36, opacity: 0, filter: 'blur(6px)', stagger: 0.05, duration: 0.3, ease: 'power2.in' }, t + 0.05)
+    .set(A.cg, { opacity: 0 }, t + 0.5).set(B.cg, { opacity: 1 }, t + 0.18)
+    .fromTo(B.cg + ' .card', { y: 60, opacity: 0, filter: 'blur(6px)' }, { y: 0, opacity: 1, filter: 'blur(0px)', stagger: 0.1, duration: 0.6, ease: 'power3.out' }, t + 0.3)
+    .from(B.cg + ' .rk', { scale: 0, duration: 0.4, ease: 'back.out(3)', stagger: 0.1 }, t + 0.6);
+}
+swap('hujan', 'panas', 4.7);
+swap('panas', 'dingin', 8.1);
+
+gm.camera('#world')
+  .shot(0, { fit: '#app', padding: 70 })
+  .shot(2.0, { fit: '#app', padding: 36, duration: 9.4, ease: 'in-out-sine' });   // one slow push, never stops
+
+/* ---------- scene 3 ---------- */
+gm.timeline('#s3')
+  .from('#s3 .glow.a', { scale: 0.7, opacity: 0, duration: 1.2 }, 0)
+  .to('#s3 .glow.a', { x: -240, y: 140, duration: 3.6, ease: 'sine.inOut' }, 0)
+  .from('#badge', { scale: 0, rotate: -40, duration: 0.8, ease: 'back.out(1.8)' }, 0.25)
+  .from('#end-t', { y: 110, opacity: 0, filter: 'blur(14px)', duration: 0.7, ease: 'expo.out' }, 0.5)
+  .from('#end-s', { y: 40, opacity: 0, duration: 0.6, ease: 'power3.out' }, 0.85)
+  .from('#cta', { y: 40, scale: 0.9, opacity: 0, duration: 0.6, ease: 'back.out(1.6)' }, 1.25)
+  .to('.endc', { scale: 1.05, duration: 3.2, ease: 'sine.inOut' }, 0.4);
+</script>
+</body>
+</html>
